@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moniwallet — Monnify Wallet App</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <div class="app">
+    <div class="top-bar">
+      <div class="logo">
+        <div class="logo-dot"></div>BeeMoniwallet
+      </div>
+      <div class="nav-tabs">
+        <button class="tab active" onclick="showTab('home')">Home</button>
+        <button class="tab" onclick="showTab('receive')">Reserve</button>
+        <button class="tab" onclick="showTab('send')">Send</button>
+        <button class="tab" onclick="showTab('notifications')">
+          Notifications
+          <span class="notif-badge" id="notif-badge" style="display:none">0</span>
+        </button>
+        <button class="tab" onclick="showTab('settings')">Settings</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+       HOME
+  ═══════════════════════════════════════ -->
+    <div id="tab-home" class="section visible">
+      <div class="balance-card">
+        <div class="bal-label">Available Balance</div>
+        <div class="bal-amount" id="display-balance">₦0.00</div>
+        <div class="bal-sub">Monnify Wallet</div>
+        <div class="acct-row" id="acct-display" style="display:none">
+          <div class="acct-info">
+            <div class="acct-num" id="display-acct-num">—</div>
+            <div class="acct-bank" id="display-acct-bank">—</div>
+          </div>
+          <button class="copy-btn" onclick="copyAcct()">Copy</button>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <!-- understand showtab function in depth and rewrite yours -->
+        <button class="qa-btn" onclick="showTab('receive')">
+          <div class="qa-icon qa-icon--in">⬇</div>
+          <div class="qa-label">Reserve Account</div>
+          <div class="qa-desc">Get virtual account</div>
+        </button>
+        <button class="qa-btn" onclick="showTab('send')">
+          <div class="qa-icon qa-icon--out">⬆</div>
+          <div class="qa-label">Send Money</div>
+          <div class="qa-desc">Transfer to bank</div>
+        </button>
+      </div>
+
+      <div class="tx-list">
+        <div class="tx-header">Recent Transactions</div>
+        <div id="tx-items">
+          <div class="tx-empty">No transactions yet</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+       RECEIVE
+  ═══════════════════════════════════════ -->
+    <div id="tab-receive" class="section">
+      <div class="form-card">
+        <div class="form-title">Reserve a Virtual Account</div>
+
+        <div class="form-row">
+          <label>Full Name</label>
+          <input id="r-name" placeholder="John Doe" />
+        </div>
+        <div class="form-row">
+          <label>Email</label>
+          <input id="r-email" type="email" placeholder="john@example.com" />
+        </div>
+        <div class="row2">
+          <div class="form-row">
+            <label>BVN</label>
+            <input id="r-bvn" placeholder="21212121212" maxlength="11" />
+          </div>
+          <div class="form-row">
+            <label>Account Reference</label>
+            <input id="r-ref" placeholder="Auto-generated" />
+          </div>
+        </div>
+
+        <button class="submit-btn" id="reserve-btn" onclick="reserveAccount()">Reserve Account</button>
+        <pre class="response-panel" id="reserve-response"></pre>
+      </div>
+
+      <div id="reserved-result" style="display:none">
+        <div class="balance-card">
+          <div class="bal-label">Your Virtual Account</div>
+          <div class="bal-amount acct-large" id="result-acct-num">—</div>
+          <div class="bal-sub" id="result-acct-bank">—</div>
+          <div class="acct-row">
+            <div class="acct-info">
+              <div class="acct-num" id="result-acct-name">—</div>
+              <div class="acct-bank" id="result-ref">—</div>
+            </div>
+            <span class="status status-success">Active</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+       SEND
+  ═══════════════════════════════════════ -->
+    <div id="tab-send" class="section">
+      <div class="form-card">
+        <div class="form-title">Send Money</div>
+
+        <!-- Source account — read-only, pulled from Settings -->
+        <div class="source-acct-banner">
+          <div class="source-banner-left">
+            <div class="source-banner-label">Sending From</div>
+            <div class="source-banner-value" id="banner-source-acct">Not set — configure in Settings</div>
+          </div>
+          <button class="banner-edit-btn" onclick="showTab('settings')">Edit</button>
+        </div>
+
+        <div class="divider"><span>↓ Transfer To</span></div>
+
+        <div class="row2">
+          <div class="form-row">
+            <label>Destination Bank</label>
+            <select id="s-bankcode">
+              <option value="044">Access Bank (044)</option>
+              <option value="058">GTBank (058)</option>
+              <option value="057">Zenith Bank (057)</option>
+              <option value="011">First Bank (011)</option>
+              <option value="033">UBA (033)</option>
+              <option value="070">Fidelity (070)</option>
+              <option value="035">WEMA (035)</option>
+              <option value="032">Union Bank (032)</option>
+              <option value="063">Diamond (063)</option>
+              <option value="50515">Moniepoint (50515)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Destination Account Number</label>
+            <input id="s-acct" placeholder="0123456789" maxlength="10" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label>Beneficiary Name</label>
+          <input id="s-name" placeholder="Jane Doe" />
+        </div>
+
+        <div class="row2">
+          <div class="form-row">
+            <label>Amount (₦)</label>
+            <input id="s-amount" type="number" placeholder="1000" min="100" />
+          </div>
+          <div class="form-row">
+            <label>Narration</label>
+            <input id="s-narration" placeholder="Payment for..." />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label>Transaction Reference</label>
+          <input id="s-ref" placeholder="Auto-generated" />
+        </div>
+
+        <button class="submit-btn" id="send-btn" onclick="sendMoney()">Send Money</button>
+        <pre class="response-panel" id="send-response"></pre>
+      </div>
+
+      <div class="tx-list" id="send-history" style="display:none">
+        <div class="tx-header">Transfer History</div>
+        <div id="send-tx-items"></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+       NOTIFICATIONS
+  ═══════════════════════════════════════ -->
+    <div id="tab-notifications" class="section">
+
+      <!-- SSE connection status -->
+      <div class="notif-status-bar" id="notif-status-bar">
+        <span class="notif-status-dot" id="notif-status-dot"></span>
+        <div><span id="notif-status-text">Connecting to webhook listener...</span></div>
+        <br/>
+        <div>
+
+          <button class="notif-test-btn" onclick="sendTestNotification('SUCCESSFUL_TRANSACTION')">💰 Payment In</button>
+          <button class="notif-test-btn" onclick="sendTestNotification('SUCCESSFUL_DISBURSEMENT')">✅ Transfer
+            OK</button>
+          <button class="notif-test-btn" onclick="sendTestNotification('FAILED_DISBURSEMENT')">❌ Transfer
+            Failed</button>
+          <button class="notif-test-btn" onclick="sendTestNotification('REVERSED_DISBURSEMENT')">↩️ Reversed</button>
+
+        </div>
+      </div>
+
+      <!-- Clear button -->
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px">
+        <div style="font-size:13px; font-weight:500; color:var(--text)">Webhook Events</div>
+        <button class="banner-edit-btn" onclick="clearNotifications()">Clear All</button>
+      </div>
+
+      <!-- Notification list -->
+      <div id="notif-list">
+        <div class="tx-empty" style="padding:2rem; text-align:center; font-size:13px; color:var(--text-muted)">
+          No notifications yet — waiting for webhook events
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+       SETTINGS
+  ═══════════════════════════════════════ -->
+    <div id="tab-settings" class="section">
+      <div class="settings-card">
+        <div class="settings-title">API Configuration</div>
+
+        <div class="form-row">
+          <label>API Key</label>
+          <input id="cfg-apikey" placeholder="MK_TEST_XXXXXXXXXX" />
+        </div>
+        <div class="form-row">
+          <label>Secret Key</label>
+          <input id="cfg-secret" type="password" placeholder="••••••••••••••••••" />
+        </div>
+        <div class="form-row">
+          <label>Contract Code</label>
+          <input id="cfg-contract" placeholder="8389328412" />
+        </div>
+        <div class="form-row">
+          <label>Source Account Number</label>
+          <input id="cfg-source-acct" placeholder="Your Monnify wallet account number" />
+          <span class="field-hint">Money will be sent FROM this account</span>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <div class="settings-title">Webhook Setup</div>
+
+        <div class="setting-row">
+          <div class="setting-label">Transaction Completion URL</div>
+          <div class="setting-val">/api/webhook/collection</div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">Disbursement URL</div>
+          <div class="setting-val">/api/webhook/disbursement</div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">Combined (both)</div>
+          <div class="setting-val">/api/webhook/monnify</div>
+        </div>
+        <div class="setting-row" style="display:block; padding: 10px 0">
+          <div class="field-hint" style="font-size:12px; line-height:1.8">
+            1. Run <strong>npx ngrok http 3000</strong> in your terminal<br />
+            2. Copy the <strong>https://xxxx.ngrok.io</strong> URL<br />
+            3. Go to Monnify Dashboard → Settings → Webhooks<br />
+            4. Transaction Completion → <strong>https://xxxx.ngrok.io/api/webhook/collection</strong><br />
+            5. Disbursement → <strong>https://xxxx.ngrok.io/api/webhook/disbursement</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <div class="settings-title">Environment</div>
+
+        <div class="setting-row">
+          <div class="setting-label">Mode</div>
+          <span class="env-badge">Sandbox</span>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">Base URL</div>
+          <div class="setting-val">sandbox.monnify.com</div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">Reserved Account API</div>
+          <div class="setting-val">/api/v2/bank-transfer/reserved-accounts</div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">Disbursement API</div>
+          <div class="setting-val">/api/v2/disbursements/single</div>
+        </div>
+
+        <div class="setting-row" id="source-acct-preview-row" style="display:none">
+          <div class="setting-label">Source Account</div>
+          <div class="setting-val" id="source-acct-preview">—</div>
+        </div>
+      </div>
+
+      <button class="submit-btn" onclick="saveConfig()">Save Configuration</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
