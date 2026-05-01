@@ -440,7 +440,7 @@ app.post('/api/disburse', async (req, res) => {
 /* ============================================================
    START
    ============================================================ */
-app.listen(PORT, () => {
+app.listen(PORT, "0.0.0.0", () => {
   console.log(`\n✅  MoniWallet running →  http://localhost:${PORT}`);
   console.log(`\n🔔  Webhook URLs (register in Monnify Dashboard → Settings → Webhooks):`);
   console.log(`    Transaction Completion : POST /api/webhook/collection`);
